@@ -180,7 +180,7 @@ background: linear-gradient(
   position: relative;
   overflow: hidden;
   border: 2px solid #191A19;
-  z-index: 1; /* creates stacking context */
+  z-index: 1;
 }
 
 .btn_style::after {
