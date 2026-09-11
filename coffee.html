@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Grain — Specialty Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F7F0E3;
+    --parchment: #EDE3CE;
+    --espresso: #2A1A0E;
+    --roast: #4A2C15;
+    --caramel: #C8882A;
+    --honey: #E8B84B;
+    --steam: #F2EAD8;
+    --ink: #1A0F07;
+    --muted: #7A5C3E;
+    --border: rgba(74,44,21,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--cream);
+    color: var(--espresso);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--caramel);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: multiply;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--caramel);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s ease, width 0.3s, height 0.3s;
+    mix-blend-mode: multiply;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(247,240,227,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition: padding 0.4s ease;
+  }
+  nav.scrolled { padding: 1rem 4rem; }
+  .nav-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+    color: var(--espresso);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--caramel); font-style: italic; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--roast);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--caramel);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--caramel); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.65rem 1.75rem;
+    border: 1px solid var(--espresso);
+    color: var(--espresso);
+    background: transparent;
+    cursor: none;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--espresso); color: var(--cream); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    padding: 10rem 4rem 6rem;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative;
+  }
+  .hero-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--caramel);
+  }
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(4rem, 6vw, 7rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--caramel);
+  }
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 0.75rem;
+    line-height: 1.9;
+    color: var(--muted);
+    max-width: 380px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+    letter-spacing: 0.04em;
+  }
+  .hero-actions {
+    margin-top: 3rem;
+    display: flex; gap: 1.5rem; align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+  }
+  .btn-primary {
+    padding: 1rem 2.5rem;
+    background: var(--espresso);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: none; cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--caramel);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+    z-index: 0;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--roast);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: gap 0.3s;
+  }
+  .btn-text:hover { gap: 0.9rem; color: var(--caramel); }
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+    background: var(--roast);
+  }
+  .hero-img-wrap {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+  .hero-img-bg {
+    position: absolute; inset: -10%;
+    background: 
+      radial-gradient(ellipse at 40% 60%, rgba(200,136,42,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(232,184,75,0.2) 0%, transparent 50%),
+      linear-gradient(160deg, #2A1A0E 0%, #4A2C15 50%, #6B3D1E 100%);
+    animation: parallaxBg 0.1s linear;
+  }
+  .coffee-art {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 340px; height: 340px;
+    animation: floatArt 6s ease-in-out infinite;
+  }
+  .coffee-circle {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #6B3D1E, #2A1A0E);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), inset 0 -10px 30px rgba(0,0,0,0.3);
+  }
+  .coffee-surface {
+    position: absolute;
+    top: 20px; left: 20px; right: 20px; bottom: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #8B4513, #3D1C08);
+  }
+  .latte-art {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 220px; height: 220px;
+  }
+  .steam-line {
+    position: absolute;
+    bottom: 100%; left: 50%;
+    width: 2px; background: rgba(242,234,216,0.4);
+    border-radius: 4px;
+    transform-origin: bottom;
+    animation: steam 3s ease-in-out infinite;
+  }
+  .steam-line:nth-child(1) { height: 60px; left: 43%; animation-delay: 0s; }
+  .steam-line:nth-child(2) { height: 80px; left: 50%; animation-delay: 0.5s; }
+  .steam-line:nth-child(3) { height: 50px; left: 57%; animation-delay: 1s; }
+  .hero-badge {
+    position: absolute; bottom: 3rem; right: 3rem;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 1px solid rgba(232,184,75,0.4);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--honey);
+    animation: rotateBadge 20s linear infinite;
+  }
+  .badge-inner {
+    text-align: center;
+    animation: rotateBadge 20s linear reverse infinite;
+  }
+  .badge-inner .num { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 300; display: block; }
+  .badge-inner .lbl { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; }
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem; left: 4rem;
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, transparent, var(--caramel));
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    padding: 1.5rem 0;
+    background: var(--espresso);
+    overflow: hidden;
+    border-top: 1px solid rgba(200,136,42,0.2);
+    border-bottom: 1px solid rgba(200,136,42,0.2);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    animation: marqueeScroll 30s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+  .marquee-item {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--honey);
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .marquee-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--caramel); flex-shrink: 0; }
+
+  /* ABOUT */
+  #about {
+    padding: 10rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+  .about-left { position: relative; }
+  .about-img-stack {
+    position: relative;
+    height: 580px;
+  }
+  .about-img-1, .about-img-2 {
+    position: absolute;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .about-img-1 {
+    width: 320px; height: 420px;
+    top: 0; left: 0;
+    background: linear-gradient(145deg, #4A2C15, #2A1A0E);
+    z-index: 2;
+  }
+  .about-img-2 {
+    width: 260px; height: 320px;
+    bottom: 0; right: 20px;
+    background: linear-gradient(145deg, #C8882A, #8B5A1C);
+    z-index: 1;
+  }
+  .img-scene-1 {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .img-scene-2 {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-number {
+    position: absolute;
+    top: -2rem; right: -2rem;
+    font-family: 'Fraunces', serif;
+    font-size: 8rem;
+    font-weight: 300;
+    color: var(--parchment);
+    z-index: 0;
+    line-height: 1;
+    user-select: none;
+  }
+  .about-right { }
+  .section-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--caramel); }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 3.5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--caramel); }
+  .section-body {
+    font-size: 0.78rem;
+    line-height: 2;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .stat-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--espresso);
+    display: block;
+    line-height: 1;
+  }
+  .stat-lbl {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    display: block;
+  }
+
+  /* MENU */
+  #menu {
+    padding: 10rem 4rem;
+    background: var(--espresso);
+    position: relative;
+    overflow: hidden;
+  }
+  #menu::before {
+    content: 'MENU';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Fraunces', serif;
+    font-size: 22vw;
+    font-weight: 300;
+    color: rgba(255,255,255,0.02);
+    pointer-events: none;
+    white-space: nowrap;
+    letter-spacing: -0.05em;
+  }
+  .menu-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 5rem;
+  }
+  .menu-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 4vw, 5rem);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .menu-title em { color: var(--caramel); font-style: italic; }
+  .menu-nav { display: flex; gap: 0.5rem; }
+  .menu-tab {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .menu-tab.active, .menu-tab:hover {
+    background: var(--caramel);
+    border-color: var(--caramel);
+    color: var(--espresso);
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+  .menu-card {
+    background: var(--espresso);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s ease;
+    cursor: none;
+  }
+  .menu-card:hover { background: var(--roast); }
+  .menu-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--caramel);
+    transform: scaleX(0);
+    transition: transform 0.4s cubic-bezier(0.76,0,0.24,1);
+    transform-origin: left;
+  }
+  .menu-card:hover::after { transform: scaleX(1); }
+  .menu-num {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--caramel);
+    margin-bottom: 1.5rem;
+  }
+  .menu-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .menu-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+    line-height: 1.1;
+  }
+  .menu-desc {
+    font-size: 0.7rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .menu-price {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    color: var(--honey);
+    font-style: italic;
+  }
+
+  /* PROCESS */
+  #process {
+    padding: 10rem 4rem;
+    position: relative;
+  }
+  .process-header { text-align: center; margin-bottom: 6rem; }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 3rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 2.5rem; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border) 20%, var(--border) 80%, transparent);
+  }
+  .process-step {
+    text-align: center;
+    position: relative;
+  }
+  .step-icon {
+    width: 80px; height: 80px;
+    margin: 0 auto 2rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--cream);
+    position: relative;
+    z-index: 1;
+    transition: all 0.4s ease;
+    font-size: 1.8rem;
+  }
+  .process-step:hover .step-icon {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    transform: scale(1.08);
+  }
+  .step-num {
+    position: absolute;
+    top: -0.5rem; right: -0.5rem;
+    width: 22px; height: 22px;
+    background: var(--caramel);
+    border-radius: 50%;
+    font-size: 0.6rem;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-weight: 400;
+  }
+  .step-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    font-weight: 300;
+    margin-bottom: 0.75rem;
+  }
+  .step-desc {
+    font-size: 0.7rem;
+    line-height: 1.8;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* FEATURED */
+  #featured {
+    padding: 0;
+    background: var(--parchment);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 80vh;
+  }
+  .featured-visual {
+    background: linear-gradient(135deg, #4A2C15, #8B5A1C, #C8882A);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .featured-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+    animation: pulseFade 4s ease-in-out infinite;
+  }
+  .featured-ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .featured-ring:nth-child(2) { width: 450px; height: 450px; animation-delay: 0.7s; }
+  .featured-ring:nth-child(3) { width: 600px; height: 600px; animation-delay: 1.4s; }
+  .featured-cup {
+    position: relative; z-index: 2;
+    text-align: center;
+    color: var(--cream);
+  }
+  .cup-emoji { font-size: 8rem; display: block; animation: floatArt 5s ease-in-out infinite; }
+  .cup-label { font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.6; margin-top: 1rem; }
+  .featured-content { padding: 6rem; display: flex; flex-direction: column; justify-content: center; }
+  .featured-badge {
+    display: inline-flex;
+    align-items: center; gap: 0.75rem;
+    padding: 0.4rem 1rem;
+    background: var(--caramel);
+    color: white;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    align-self: flex-start;
+  }
+  .featured-name {
+    font-family: 'Fraunces', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+  .featured-name em { font-style: italic; color: var(--caramel); }
+  .featured-desc {
+    font-size: 0.76rem;
+    line-height: 2;
+    color: var(--muted);
+    max-width: 380px;
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.03em;
+  }
+  .tasting-notes { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .note {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--roast);
+  }
+  .featured-price {
+    display: flex; align-items: baseline; gap: 1rem;
+  }
+  .price-main {
+    font-family: 'Fraunces', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--espresso);
+    font-style: italic;
+  }
+  .price-sub { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+
+  /* ORIGINS */
+  #origins {
+    padding: 10rem 4rem;
+    background: var(--espresso);
+    color: var(--cream);
+    overflow: hidden;
+    position: relative;
+  }
+  .origins-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8rem;
+    align-items: start;
+    margin-top: 4rem;
+  }
+  .origins-left .section-title { color: var(--cream); }
+  .origins-left .section-title em { color: var(--honey); }
+  .origins-left .section-body { color: rgba(255,255,255,0.5); }
+  .origin-map {
+    position: relative;
+    height: 420px;
+    border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .map-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(circle at 25% 60%, rgba(200,136,42,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 70% 35%, rgba(200,136,42,0.1) 0%, transparent 35%),
+      radial-gradient(circle at 55% 70%, rgba(200,136,42,0.08) 0%, transparent 30%);
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+  .origin-pin {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    cursor: none;
+  }
+  .pin-dot {
+    width: 12px; height: 12px;
+    background: var(--caramel);
+    border-radius: 50%;
+    position: relative;
+  }
+  .pin-dot::before {
+    content: '';
+    position: absolute; inset: -6px;
+    border: 1px solid var(--caramel);
+    border-radius: 50%;
+    opacity: 0.3;
+    animation: pinPulse 2.5s ease-in-out infinite;
+  }
+  .pin-dot::after {
+    content: '';
+    position: absolute; inset: -14px;
+    border: 1px solid var(--caramel);
+    border-radius: 50%;
+    opacity: 0.1;
+    animation: pinPulse 2.5s ease-in-out infinite 0.5s;
+  }
+  .pin-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--honey);
+    white-space: nowrap;
+    background: rgba(42,26,14,0.8);
+    padding: 0.2rem 0.5rem;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    padding: 10rem 4rem;
+    background: var(--cream);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #testimonials::before {
+    content: '❝';
+    position: absolute;
+    top: 4rem; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Fraunces', serif;
+    font-size: 20rem;
+    color: var(--parchment);
+    line-height: 1;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .testimonial-header { margin-bottom: 4rem; position: relative; z-index: 1; }
+  .testimonials-track {
+    display: flex; gap: 2rem;
+    overflow: hidden;
+    position: relative; z-index: 1;
+  }
+  .testimonial-card {
+    flex: 0 0 calc(33.33% - 1.35rem);
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    text-align: left;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: none;
+  }
+  .testimonial-card:hover { border-color: var(--caramel); transform: translateY(-4px); }
+  .tcard-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--espresso);
+    margin-bottom: 2rem;
+  }
+  .tcard-author { display: flex; align-items: center; gap: 1rem; }
+  .tcard-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--caramel), var(--roast));
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .tcard-name { font-size: 0.72rem; font-weight: 400; margin-bottom: 0.2rem; }
+  .tcard-role { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .stars { color: var(--caramel); font-size: 0.75rem; margin-bottom: 1rem; letter-spacing: 0.1em; }
+
+  /* EXPERIENCE */
+  #experience {
+    padding: 10rem 4rem;
+    background: var(--parchment);
+  }
+  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 5rem; }
+  .exp-item {
+    padding: 3rem;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.4s;
+  }
+  .exp-item:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(42,26,14,0.1); }
+  .exp-item-num {
+    font-family: 'Fraunces', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: var(--parchment);
+    position: absolute; top: 1rem; right: 1.5rem;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .exp-item:hover .exp-item-num { color: rgba(200,136,42,0.15); }
+  .exp-icon { font-size: 2rem; margin-bottom: 1.5rem; }
+  .exp-name { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 300; margin-bottom: 1rem; }
+  .exp-desc { font-size: 0.72rem; line-height: 1.9; color: var(--muted); letter-spacing: 0.03em; }
+
+  /* SUBSCRIPTION */
+  #subscription {
+    padding: 10rem 4rem;
+    background: var(--espresso);
+    color: var(--cream);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .sub-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(200,136,42,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 50%, rgba(200,136,42,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .sub-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .sub-title { font-family: 'Fraunces', serif; font-size: clamp(2.5rem, 4vw, 5rem); font-weight: 300; line-height: 1.1; margin-bottom: 1.5rem; }
+  .sub-title em { color: var(--honey); font-style: italic; }
+  .sub-body { font-size: 0.76rem; line-height: 2; color: rgba(255,255,255,0.5); margin-bottom: 3rem; letter-spacing: 0.03em; }
+  .sub-form { display: flex; gap: 0; max-width: 480px; margin: 0 auto; }
+  .sub-input {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-right: none;
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    outline: none;
+  }
+  .sub-input::placeholder { color: rgba(255,255,255,0.25); }
+  .sub-input:focus { border-color: rgba(200,136,42,0.5); }
+  .sub-btn {
+    padding: 1rem 2rem;
+    background: var(--caramel);
+    color: var(--espresso);
+    border: 1px solid var(--caramel);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .sub-btn:hover { background: var(--honey); }
+  .sub-perks { display: flex; justify-content: center; gap: 3rem; margin-top: 3rem; }
+  .sub-perk { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); display: flex; align-items: center; gap: 0.5rem; }
+  .sub-perk::before { content: '✓'; color: var(--caramel); }
+
+  /* LOCATION */
+  #location {
+    padding: 10rem 4rem;
+    background: var(--cream);
+  }
+  .loc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8rem; align-items: center; margin-top: 5rem; }
+  .loc-map-visual {
+    height: 480px;
+    background: var(--parchment);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .map-streets {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(74,44,21,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,44,21,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .map-marker {
+    position: relative; z-index: 2;
+    text-align: center;
+  }
+  .marker-pin {
+    width: 20px; height: 20px;
+    background: var(--caramel);
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    margin: 0 auto 1rem;
+    position: relative;
+  }
+  .marker-pin::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 1px solid rgba(200,136,42,0.3);
+    border-radius: 50%;
+    animation: pinPulse 2s ease-in-out infinite;
+  }
+  .marker-label { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--espresso); }
+  .loc-info {}
+  .loc-item { padding: 1.5rem 0; border-bottom: 1px solid var(--border); display: flex; gap: 1.5rem; }
+  .loc-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .loc-item-title { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--caramel); margin-bottom: 0.5rem; }
+  .loc-item-body { font-size: 0.78rem; line-height: 1.8; color: var(--muted); letter-spacing: 0.02em; }
+
+  /* FOOTER */
+  footer {
+    padding: 6rem 4rem 3rem;
+    background: var(--ink);
+    color: rgba(255,255,255,0.4);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 5rem;
+    padding-bottom: 4rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-brand .nav-logo { display: block; margin-bottom: 1.5rem; color: var(--cream); }
+  .footer-tagline { font-size: 0.7rem; line-height: 1.9; letter-spacing: 0.03em; max-width: 240px; }
+  .footer-socials { display: flex; gap: 1rem; margin-top: 2rem; }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .social-link:hover { border-color: var(--caramel); color: var(--caramel); }
+  .footer-col-title { font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--honey); margin-bottom: 1.5rem; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+  .footer-links a { font-size: 0.72rem; color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.3s; letter-spacing: 0.03em; }
+  .footer-links a:hover { color: var(--cream); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; }
+  .footer-copy { font-size: 0.62rem; letter-spacing: 0.12em; }
+  .footer-legal { display: flex; gap: 2rem; }
+  .footer-legal a { font-size: 0.62rem; letter-spacing: 0.1em; color: rgba(255,255,255,0.25); text-decoration: none; transition: color 0.3s; }
+  .footer-legal a:hover { color: rgba(255,255,255,0.5); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marqueeScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes floatArt {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50% { transform: translate(-50%, calc(-50% - 16px)); }
+  }
+  @keyframes steam {
+    0% { transform: scaleX(1) translateY(0); opacity: 0.4; }
+    50% { transform: scaleX(1.3) translateY(-15px); opacity: 0.15; }
+    100% { transform: scaleX(1) translateY(-30px); opacity: 0; }
+  }
+  @keyframes rotateBadge { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+  @keyframes pinPulse {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.4); opacity: 0.15; }
+  }
+  @keyframes pulseFade {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.03); }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-32px);
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-left.visible { opacity: 1; transform: none; }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(32px);
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-right.visible { opacity: 1; transform: none; }
+
+  /* Delays */
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.3s; }
+  .delay-4 { transition-delay: 0.4s; }
+  .delay-5 { transition-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Ember <span>&</span> Grain</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#origins">Origins</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#location">Visit</a></li>
+  </ul>
+  <a href="#subscription" class="nav-cta">Reserve a Table</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Est. 2018 — Specialty Roasters</div>
+    <h1 class="hero-title">
+      Where<br>
+      <em>coffee</em><br>
+      becomes<br>
+      ritual.
+    </h1>
+    <p class="hero-sub">
+      Single-origin beans, sourced from elevation farms across Ethiopia, Colombia, and Guatemala. Roasted in-house, brewed with intention.
+    </p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary"><span>Explore Menu</span></a>
+      <a href="#about" class="btn-text">Our Story →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <div class="hero-img-bg" id="heroBg"></div>
+    </div>
+    <div class="steam-line"></div>
+    <div class="steam-line"></div>
+    <div class="steam-line"></div>
+    <div class="coffee-art">
+      <div class="coffee-circle"></div>
+      <div class="coffee-surface"></div>
+      <svg class="latte-art" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="110" r="80" stroke="rgba(200,136,42,0.3)" stroke-width="0.5"/>
+        <path d="M110 50 Q140 80 110 110 Q80 140 110 170" stroke="rgba(232,184,75,0.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M80 65 Q120 95 100 130" stroke="rgba(232,184,75,0.35)" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <path d="M140 65 Q100 95 120 130" stroke="rgba(232,184,75,0.35)" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <circle cx="110" cy="110" r="20" stroke="rgba(200,136,42,0.4)" stroke-width="0.5" fill="rgba(200,136,42,0.1)"/>
+      </svg>
+    </div>
+    <div class="hero-badge">
+      <div class="badge-inner">
+        <span class="num">100%</span>
+        <span class="lbl">Single<br>Origin</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><span>Specialty Coffee</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Single Origin Beans</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>House Roasted Daily</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Ethically Sourced</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Artisan Brewing</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Farm to Cup</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Award Winning</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Specialty Coffee</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Single Origin Beans</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>House Roasted Daily</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Ethically Sourced</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Artisan Brewing</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Farm to Cup</span><div class="marquee-dot"></div></div>
+    <div class="marquee-item"><span>Award Winning</span><div class="marquee-dot"></div></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal-left">
+    <div class="about-number">12</div>
+    <div class="about-img-stack">
+      <div class="about-img-1">
+        <div class="img-scene-1">
+          <svg width="180" height="200" viewBox="0 0 180 200" fill="none">
+            <rect x="60" y="20" width="60" height="120" rx="30" fill="rgba(200,136,42,0.15)" stroke="rgba(200,136,42,0.3)" stroke-width="1"/>
+            <rect x="120" y="90" width="20" height="30" rx="4" fill="none" stroke="rgba(200,136,42,0.3)" stroke-width="1"/>
+            <ellipse cx="90" cy="160" rx="50" ry="8" fill="rgba(200,136,42,0.1)"/>
+            <circle cx="90" cy="80" r="15" fill="rgba(232,184,75,0.2)" stroke="rgba(232,184,75,0.4)" stroke-width="1"/>
+            <path d="M75 160 Q90 170 105 160" stroke="rgba(200,136,42,0.3)" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+      </div>
+      <div class="about-img-2">
+        <div class="img-scene-2">
+          <svg width="140" height="140" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="60" r="40" fill="none" stroke="rgba(247,240,227,0.3)" stroke-width="1"/>
+            <circle cx="70" cy="60" r="28" fill="rgba(247,240,227,0.1)"/>
+            <path d="M50 60 Q70 40 90 60 Q70 80 50 60" fill="rgba(247,240,227,0.2)" stroke="rgba(247,240,227,0.4)" stroke-width="0.5"/>
+            <line x1="70" y1="20" x2="70" y2="100" stroke="rgba(247,240,227,0.15)" stroke-width="0.5" stroke-dasharray="4 4"/>
+            <line x1="30" y1="60" x2="110" y2="60" stroke="rgba(247,240,227,0.15)" stroke-width="0.5" stroke-dasharray="4 4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right reveal-right">
+    <div class="section-tag">Our Story</div>
+    <h2 class="section-title">Twelve years of <em>obsession</em></h2>
+    <p class="section-body">
+      Ember & Grain was born from a simple conviction: that extraordinary coffee requires extraordinary care at every stage. From the volcanic highlands where our beans grow, to the hands that roast them each morning, we believe in the full story of every cup.
+    </p>
+    <p class="section-body">
+      Our roastery sits in the heart of the city, where the scent of fresh-roasted coffee drifts through the neighborhood each morning at 5am. We work directly with twelve farming families, ensuring fair trade and sustainable practices that honor both the land and the people.
+    </p>
+    <div class="stat-row">
+      <div class="stat-item reveal delay-1">
+        <span class="stat-num">12</span>
+        <span class="stat-lbl">Farm Partners</span>
+      </div>
+      <div class="stat-item reveal delay-2">
+        <span class="stat-num">47</span>
+        <span class="stat-lbl">Varietals</span>
+      </div>
+      <div class="stat-item reveal delay-3">
+        <span class="stat-num">3</span>
+        <span class="stat-lbl">Countries</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div>
+      <div class="section-tag" style="color: var(--honey);">What We Serve</div>
+      <h2 class="menu-title">The <em>Menu</em></h2>
+    </div>
+    <div class="menu-nav">
+      <button class="menu-tab active">Hot</button>
+      <button class="menu-tab">Cold</button>
+      <button class="menu-tab">Food</button>
+    </div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card reveal delay-1">
+      <div class="menu-num">01</div>
+      <div class="menu-icon">☕</div>
+      <div class="menu-name">Ember Espresso</div>
+      <p class="menu-desc">Double shot of our signature house blend, pulled slow for a velvety crema and deep chocolatey finish.</p>
+      <div class="menu-price">$4.50</div>
+    </div>
+    <div class="menu-card reveal delay-2">
+      <div class="menu-num">02</div>
+      <div class="menu-icon">🍵</div>
+      <div class="menu-name">Oat Flat White</div>
+      <p class="menu-desc">Ristretto-based with steamed oat milk, folded into a silky microfoam. Clean, creamy, balanced.</p>
+      <div class="menu-price">$5.80</div>
+    </div>
+    <div class="menu-card reveal delay-3">
+      <div class="menu-num">03</div>
+      <div class="menu-icon">🫗</div>
+      <div class="menu-name">Pour Over</div>
+      <p class="menu-desc">Single-origin, brewed to order via our Origami dripper. Each cup a different origin, different story.</p>
+      <div class="menu-price">$6.50</div>
+    </div>
+    <div class="menu-card reveal delay-1">
+      <div class="menu-num">04</div>
+      <div class="menu-icon">🧊</div>
+      <div class="menu-name">Cold Brew Tonic</div>
+      <p class="menu-desc">18-hour cold brew concentrate over fever-tree tonic, brightened with yuzu and a twist of citrus.</p>
+      <div class="menu-price">$6.00</div>
+    </div>
+    <div class="menu-card reveal delay-2">
+      <div class="menu-num">05</div>
+      <div class="menu-icon">🍫</div>
+      <div class="menu-name">Honey Cortado</div>
+      <p class="menu-desc">Equal parts espresso and warm milk, finished with raw wildflower honey and a dusting of cinnamon.</p>
+      <div class="menu-price">$5.20</div>
+    </div>
+    <div class="menu-card reveal delay-3">
+      <div class="menu-num">06</div>
+      <div class="menu-icon">🌿</div>
+      <div class="menu-name">Matcha Latte</div>
+      <p class="menu-desc">Ceremonial-grade Uji matcha whisked with steamed almond milk. A serene, earthy alternative.</p>
+      <div class="menu-price">$5.50</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-header">
+    <div class="section-tag" style="justify-content: center;">How It's Made</div>
+    <h2 class="section-title">From <em>Farm</em> to Cup</h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal delay-1">
+      <div class="step-icon">
+        🌱
+        <div class="step-num">1</div>
+      </div>
+      <div class="step-name">Sourced</div>
+      <p class="step-desc">We visit farms personally, selecting only top-tier microlot harvests at peak ripeness.</p>
+    </div>
+    <div class="process-step reveal delay-2">
+      <div class="step-icon">
+        🔥
+        <div class="step-num">2</div>
+      </div>
+      <div class="step-name">Roasted</div>
+      <p class="step-desc">Small-batch roasted in our shop daily on our vintage Probat drum roaster.</p>
+    </div>
+    <div class="process-step reveal delay-3">
+      <div class="step-icon">
+        ⚖️
+        <div class="step-num">3</div>
+      </div>
+      <div class="step-name">Dialed In</div>
+      <p class="step-desc">Every batch is cupped and calibrated. Extraction ratios measured to the gram.</p>
+    </div>
+    <div class="process-step reveal delay-4">
+      <div class="step-icon">
+        ✨
+        <div class="step-num">4</div>
+      </div>
+      <div class="step-name">Served</div>
+      <p class="step-desc">Each cup handed to you within minutes of grinding, brewed with full attention.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<section id="featured">
+  <div class="featured-visual">
+    <div class="featured-ring"></div>
+    <div class="featured-ring"></div>
+    <div class="featured-ring"></div>
+    <div class="featured-cup">
+      <span class="cup-emoji">☕</span>
+      <span class="cup-label">Seasonal Special</span>
+    </div>
+  </div>
+  <div class="featured-content reveal-right">
+    <div class="featured-badge">★ Seasonal Signature</div>
+    <h2 class="featured-name">Cardamom<br><em>Rose Latte</em></h2>
+    <p class="featured-desc">
+      Warm double espresso married with steamed oat milk, a touch of cardamom syrup, and a whisper of organic rose water. Finished with edible rose petals.
+    </p>
+    <div class="tasting-notes">
+      <div class="note">Floral</div>
+      <div class="note">Spiced</div>
+      <div class="note">Earthy</div>
+      <div class="note">Sweet</div>
+    </div>
+    <div class="featured-price">
+      <span class="price-main">$7.20</span>
+      <span class="price-sub">Available until end of season</span>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGINS -->
+<section id="origins">
+  <div class="reveal">
+    <div class="section-tag" style="color: var(--honey);">Traceability</div>
+  </div>
+  <div class="origins-grid">
+    <div class="origins-left reveal-left">
+      <h2 class="section-title">We know <em>exactly</em> where it grows</h2>
+      <p class="section-body">
+        Every bean on our menu can be traced back to a specific farm, a specific altitude, a specific harvest. We publish full traceability reports for every origin we carry.
+      </p>
+      <a href="#" class="btn-primary" style="margin-top: 2rem; display: inline-block;"><span>Download Report</span></a>
+    </div>
+    <div class="origins-right reveal-right">
+      <div class="origin-map">
+        <div class="map-bg"></div>
+        <div class="map-grid"></div>
+        <!-- Ethiopia -->
+        <div class="origin-pin" style="top: 42%; left: 62%;">
+          <div class="pin-label">Yirgacheffe, Ethiopia</div>
+          <div class="pin-dot"></div>
+        </div>
+        <!-- Colombia -->
+        <div class="origin-pin" style="top: 58%; left: 25%;">
+          <div class="pin-label">Huila, Colombia</div>
+          <div class="pin-dot"></div>
+        </div>
+        <!-- Guatemala -->
+        <div class="origin-pin" style="top: 52%; left: 18%;">
+          <div class="pin-label">Antigua, Guatemala</div>
+          <div class="pin-dot"></div>
+        </div>
+        <!-- Kenya -->
+        <div class="origin-pin" style="top: 53%; left: 64%;">
+          <div class="pin-label">Nyeri, Kenya</div>
+          <div class="pin-dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonial-header reveal">
+    <div class="section-tag" style="justify-content: center;">What People Say</div>
+    <h2 class="section-title">Words from our <em>regulars</em></h2>
+  </div>
+  <div class="testimonials-track">
+    <div class="testimonial-card reveal delay-1">
+      <div class="stars">★★★★★</div>
+      <p class="tcard-quote">"This place has completely ruined me for other coffee shops. The pour-over alone is worth the pilgrimage. I've been coming every morning for three years."</p>
+      <div class="tcard-author">
+        <div class="tcard-avatar">SR</div>
+        <div>
+          <div class="tcard-name">Sarah Rothwell</div>
+          <div class="tcard-role">Architect, Regular since 2021</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal delay-2">
+      <p class="tcard-quote">"The traceability is real — I actually visited one of their partner farms in Colombia. Watching the beans go from cherry to cup is genuinely moving."</p>
+      <div class="stars">★★★★★</div>
+      <div class="tcard-author">
+        <div class="tcard-avatar">MA</div>
+        <div>
+          <div class="tcard-name">Marco Adeyemi</div>
+          <div class="tcard-role">Food Writer, The Observer</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal delay-3">
+      <div class="stars">★★★★★</div>
+      <p class="tcard-quote">"The cardamom rose latte made me reconsider everything I thought I knew about coffee. Bold, unexpected, and somehow perfectly balanced."</p>
+      <div class="tcard-author">
+        <div class="tcard-avatar">LK</div>
+        <div>
+          <div class="tcard-name">Leila Karim</div>
+          <div class="tcard-role">Chef & Food Stylist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="reveal" style="text-align: center; max-width: 600px; margin: 0 auto;">
+    <div class="section-tag" style="justify-content: center;">Beyond the Cup</div>
+    <h2 class="section-title">Come for the coffee,<br><em>stay for the experience</em></h2>
+  </div>
+  <div class="exp-grid">
+    <div class="exp-item reveal delay-1">
+      <div class="exp-item-num">01</div>
+      <div class="exp-icon">🎓</div>
+      <div class="exp-name">Brewing Workshops</div>
+      <p class="exp-desc">Monthly two-hour workshops covering pour-over, espresso dialing, and sensory evaluation. Taught by our head roaster with 15 years of experience.</p>
+    </div>
+    <div class="exp-item reveal delay-2">
+      <div class="exp-item-num">02</div>
+      <div class="exp-icon">🫘</div>
+      <div class="exp-name">Roastery Tours</div>
+      <p class="exp-desc">Saturday morning tours of our roasting facility. Watch the morning batch come off the drum and taste three origins side-by-side, guided by our team.</p>
+    </div>
+    <div class="exp-item reveal delay-3">
+      <div class="exp-item-num">03</div>
+      <div class="exp-icon">🎁</div>
+      <div class="exp-name">Gift Hampers</div>
+      <p class="exp-desc">Curated seasonal boxes with 2–4 single-origin coffees, tasting cards, and a handwritten note from the roaster. Perfect for the coffee lover in your life.</p>
+    </div>
+    <div class="exp-item reveal delay-4">
+      <div class="exp-item-num">04</div>
+      <div class="exp-icon">🏢</div>
+      <div class="exp-name">Office Coffee</div>
+      <p class="exp-desc">Weekly direct delivery of freshly-roasted beans to your workplace, with equipment consultation and an on-site barista training session to get your team brewing well.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SUBSCRIPTION -->
+<section id="subscription">
+  <div class="sub-bg"></div>
+  <div class="sub-inner reveal">
+    <div class="section-tag" style="justify-content: center; color: var(--honey);">Never Run Out</div>
+    <h2 class="sub-title">Fresh beans,<br><em>every week</em></h2>
+    <p class="sub-body">Join our subscription and receive freshly-roasted, hand-selected single-origin beans delivered to your door each week. No commitment, pause anytime.</p>
+    <div class="sub-form">
+      <input type="email" class="sub-input" placeholder="your@email.com">
+      <button class="sub-btn">Subscribe</button>
+    </div>
+    <div class="sub-perks">
+      <div class="sub-perk">Free Shipping</div>
+      <div class="sub-perk">Cancel Anytime</div>
+      <div class="sub-perk">10% Off All Orders</div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="reveal" style="text-align: center; max-width: 500px; margin: 0 auto;">
+    <div class="section-tag" style="justify-content: center;">Find Us</div>
+    <h2 class="section-title">Come <em>visit</em> us</h2>
+  </div>
+  <div class="loc-grid">
+    <div class="loc-map-visual reveal-left">
+      <div class="map-streets"></div>
+      <div class="map-marker">
+        <div class="marker-pin"></div>
+        <div class="marker-label">Ember & Grain</div>
+      </div>
+    </div>
+    <div class="loc-info reveal-right">
+      <div class="loc-item">
+        <div class="loc-icon">📍</div>
+        <div>
+          <div class="loc-item-title">Address</div>
+          <div class="loc-item-body">42 Roastery Lane<br>Shoreditch, London EC2A 4NB</div>
+        </div>
+      </div>
+      <div class="loc-item">
+        <div class="loc-icon">⏰</div>
+        <div>
+          <div class="loc-item-title">Opening Hours</div>
+          <div class="loc-item-body">
+            Mon – Fri: 7:00am – 7:00pm<br>
+            Sat – Sun: 8:00am – 6:00pm<br>
+            <span style="color: var(--caramel);">Open Today</span>
+          </div>
+        </div>
+      </div>
+      <div class="loc-item">
+        <div class="loc-icon">📞</div>
+        <div>
+          <div class="loc-item-title">Contact</div>
+          <div class="loc-item-body">
+            hello@emberandgrain.co<br>
+            +44 20 7946 0958
+          </div>
+        </div>
+      </div>
+      <div class="loc-item" style="border-bottom: none;">
+        <div class="loc-icon">🚇</div>
+        <div>
+          <div class="loc-item-title">Getting Here</div>
+          <div class="loc-item-body">5 min walk from Shoreditch High Street<br>Buses: 35, 47, 149, 243</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Ember <span style="color: var(--caramel); font-style: italic;">&</span> Grain</a>
+      <p class="footer-tagline">Specialty coffee roasters in the heart of Shoreditch. Sourced with care, roasted with precision.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">tw</a>
+        <a href="#" class="social-link">fb</a>
+        <a href="#" class="social-link">yt</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Menu</div>
+      <ul class="footer-links">
+        <li><a href="#">Hot Drinks</a></li>
+        <li><a href="#">Cold Drinks</a></li>
+        <li><a href="#">Food & Pastries</a></li>
+        <li><a href="#">Seasonal Specials</a></li>
+        <li><a href="#">Gift Hampers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Origins</a></li>
+        <li><a href="#">Roastery</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Visit</div>
+      <ul class="footer-links">
+        <li><a href="#">Find the Shop</a></li>
+        <li><a href="#">Book a Table</a></li>
+        <li><a href="#">Workshops</a></li>
+        <li><a href="#">Office Coffee</a></li>
+        <li><a href="#">Wholesale</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 Ember & Grain. All rights reserved.</span>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 5 + 'px';
+    cursor.style.top = my - 5 + 'px';
+  });
+  function animateRing() {
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      ring.style.width = '50px'; ring.style.height = '50px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // Menu tabs
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Parallax hero
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const bg = document.getElementById('heroBg');
+    if (bg) bg.style.transform = `translateY(${scrolled * 0.3}px)`;
+  });
+
+  // Counter animation
+  const stats = document.querySelectorAll('.stat-num');
+  const statObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = parseInt(e.target.textContent);
+        let count = 0;
+        const step = target / 40;
+        const interval = setInterval(() => {
+          count = Math.min(count + step, target);
+          e.target.textContent = Math.round(count);
+          if (count >= target) clearInterval(interval);
+        }, 35);
+        statObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  stats.forEach(s => statObserver.observe(s));
+</script>
+</body>
+</html>

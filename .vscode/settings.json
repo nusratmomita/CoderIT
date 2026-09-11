@@ -11,5 +11,6 @@
         "statusBar.debuggingForeground": "#FBFBFE",
         "statusBar.noFolderBackground": "#2E2267",
         "statusBar.noFolderForeground": "#FBFBFE"
-    }
+    },
+    "liveServer.settings.port": 5501
 }
