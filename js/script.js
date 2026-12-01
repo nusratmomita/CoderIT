@@ -7,14 +7,14 @@ function startCounter() {
     $({ countNum: 0 }).animate(
       { countNum: target },
       {
-          duration: 2000,
-          easing: 'swing',
-          step: function () {
-              $this.text(Math.floor(this.countNum) + '+');
-          },
-          complete: function () {
-              $this.text(target + '+');
-          }
+        duration: 2000,
+        jeasing: 'swing',
+        step: function () {
+            $this.text(Math.floor(this.countNum) + '+');
+        },
+        complete: function () {
+            $this.text(target + '+');
+        }
       }
     );
   });
@@ -174,4 +174,3 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 });
-
